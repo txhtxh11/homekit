@@ -27,7 +27,7 @@ void HomekitComponent::setup() {
     srand(seed);
     
     char code_buf[12];
-    sprintf(code_buf, "%03d-%02d-%03d", rand()%900+100, rand()%90+10, rand()%900+100);
+    snprintf(code_buf, sizeof(code_buf), "%03d-%02d-%03d", rand()%900+100, rand()%90+10, rand()%900+100);
     this->generated_code_ = std::string(code_buf);
   }
 
