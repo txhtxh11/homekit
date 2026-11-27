@@ -11,13 +11,18 @@ namespace homekit {
 static const char *const TAG = "homekit";
 
 void HomekitComponent::setup() {
-  std::string mac_str = get_mac_address();
-  this->setup_id_ = mac_str.length() >= 4 ? mac_str.substr(mac_str.length() - 4) : "ESPH";
+  // ESPHome 2026.11 把 get_mac_address() 从 helpers.h 移到了 alloc_helpers.h，
+  // 原来的调用会编译失败。这里改用长期稳定的 get_mac_address_raw() 自己格式化，
+  // 既兼容 2026.11+，也兼容 NAS 上仍在用的旧版 ESPHome。
+  uint8_t mac[6];
+  esphome::get_mac_address_raw(mac);
+  char mac_hex[13];
+  snprintf(mac_hex, sizeof(mac_hex), "%02x%02x%02x%02x%02x%02x",
+           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+  this->setup_id_ = std::string(mac_hex + 8, 4);
   for (auto &c : this->setup_id_) c = toupper(c);
 
   if (this->generated_code_.empty()) {
-    uint8_t mac[6];
-    esphome::get_mac_address_raw(mac);
     uint32_t seed = (mac[3] << 16) | (mac[4] << 8) | mac[5];
     srand(seed);
     
