@@ -62,7 +62,7 @@ void HomekitComponent::update() {
       name.resize(name.size() - 3);
     else if (name.size() >= 3 && name.compare(name.size() - 3, 3, "(S)") == 0)
       name.resize(name.size() - 3);
-    name += this->mac_suffix_;
+    name = this->mac_suffix_ + name;
     this->accessory_names_.push_back(name);
     return this->accessory_names_.back().c_str();
   };
