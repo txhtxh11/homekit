@@ -21,6 +21,8 @@ void HomekitComponent::setup() {
            mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
   this->setup_id_ = std::string(mac_hex + 8, 4);
   for (auto &c : this->setup_id_) c = toupper(c);
+  this->mac_suffix_ = std::string(mac_hex + 6, 6);
+  for (auto &c : this->mac_suffix_) c = toupper(c);
 
   if (this->generated_code_.empty()) {
     uint32_t seed = (mac[3] << 16) | (mac[4] << 8) | mac[5];
@@ -53,7 +55,15 @@ void HomekitComponent::update() {
   this->accessory_names_.reserve(this->switches_.size() + this->fans_.size() + this->lights_.size() +
                                  this->sensors_.size() + this->bin_sensors_.size());
   auto make_accessory_name = [this](const char *base) -> const char * {
-    this->accessory_names_.push_back(std::string(base) + " " + this->setup_id_);
+    std::string name(base);
+    // Entity names need an ASCII suffix to stay unique in ESPHome; strip it
+    // from the HomeKit-facing name (总开关(M) -> 总开关26F7A0).
+    if (name.size() >= 3 && name.compare(name.size() - 3, 3, "(M)") == 0)
+      name.resize(name.size() - 3);
+    else if (name.size() >= 3 && name.compare(name.size() - 3, 3, "(S)") == 0)
+      name.resize(name.size() - 3);
+    name += this->mac_suffix_;
+    this->accessory_names_.push_back(name);
     return this->accessory_names_.back().c_str();
   };
 

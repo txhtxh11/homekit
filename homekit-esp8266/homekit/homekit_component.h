@@ -44,6 +44,7 @@ class HomekitComponent : public PollingComponent {
  protected:
   const char* name_;
   std::string setup_id_;
+  std::string mac_suffix_;
   std::string generated_code_;
   bool started_ = false;
   
