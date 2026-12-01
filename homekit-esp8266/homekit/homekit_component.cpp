@@ -47,19 +47,28 @@ void HomekitComponent::update() {
   }
 
   uint32_t aid = 1;
-  
+
+  // HAP/mDNS service names must be unique per device, otherwise multiple
+  // identical "Master Switch" accessories collide and Home app can't discover them.
+  this->accessory_names_.reserve(this->switches_.size() + this->fans_.size() + this->lights_.size() +
+                                 this->sensors_.size() + this->bin_sensors_.size());
+  auto make_accessory_name = [this](const char *base) -> const char * {
+    this->accessory_names_.push_back(std::string(base) + " " + this->setup_id_);
+    return this->accessory_names_.back().c_str();
+  };
+
   // 1. 处理开关（可选）
   for (auto *obj : this->switches_) {
     HomekitSwitch* hk = new HomekitSwitch(obj);
     this->homekit_switches_.push_back(hk);
-    this->accessories_.push_back(new_switch_accessory(aid++, obj->get_name().c_str(), hk->get_cha_on()));
+    this->accessories_.push_back(new_switch_accessory(aid++, make_accessory_name(obj->get_name().c_str()), hk->get_cha_on()));
   }
   
   // 2. 处理风扇（可选）
   for (auto *obj : this->fans_) {
     HomekitFan* hk = new HomekitFan(obj);
     this->homekit_fans_.push_back(hk);
-    this->accessories_.push_back(new_fan_accessory(aid++, obj->get_name().c_str(), 
+    this->accessories_.push_back(new_fan_accessory(aid++, make_accessory_name(obj->get_name().c_str()), 
         hk->get_cha_on(), hk->get_cha_speed()));
   }
   
@@ -67,7 +76,7 @@ void HomekitComponent::update() {
   for (auto *obj : this->lights_) {
     HomekitLight* hk = new HomekitLight(obj);
     this->homekit_lights_.push_back(hk);
-    this->accessories_.push_back(new_light_accessory(aid++, obj->get_name().c_str(), 
+    this->accessories_.push_back(new_light_accessory(aid++, make_accessory_name(obj->get_name().c_str()), 
         hk->get_cha_on(), hk->get_cha_bright()));
   }
   
@@ -77,7 +86,7 @@ void HomekitComponent::update() {
     const char* type = pair.second;
     HomekitSensor* hk = new HomekitSensor(obj, type);
     this->homekit_sensors_.push_back(hk);
-    this->accessories_.push_back(new_sensor_accessory(aid++, obj->get_name().c_str(), 
+    this->accessories_.push_back(new_sensor_accessory(aid++, make_accessory_name(obj->get_name().c_str()), 
         hk->get_cha_value(), type));
   }
   
@@ -87,7 +96,7 @@ void HomekitComponent::update() {
     const char* type = pair.second;
     HomekitBinarySensor* hk = new HomekitBinarySensor(obj, type);
     this->homekit_bin_sensors_.push_back(hk);
-    this->accessories_.push_back(new_binary_sensor_accessory(aid++, obj->get_name().c_str(), 
+    this->accessories_.push_back(new_binary_sensor_accessory(aid++, make_accessory_name(obj->get_name().c_str()), 
         hk->get_cha_detected(), type));
   }
   

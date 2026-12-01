@@ -59,6 +59,8 @@ class HomekitComponent : public PollingComponent {
   std::vector<std::pair<binary_sensor::BinarySensor*, const char*>> bin_sensors_;
   std::vector<HomekitBinarySensor*> homekit_bin_sensors_;
   std::vector<homekit_accessory_t*> accessories_;
+  // Keep accessory name strings alive for the HAP server (mDNS names include MAC suffix).
+  std::vector<std::string> accessory_names_;
 };
 
 template<typename... Ts> class HomekitResetAction : public Action<Ts...> {
